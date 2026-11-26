@@ -1,4 +1,4 @@
-import { PasswordTextField } from "@/src/mui/components/PasswordTextField";
+import { PasswordTextField } from "@/mui/components/PasswordTextField";
 import { Button, TextField, Typography } from "@mui/material";
 import Link from "next/link";
 
