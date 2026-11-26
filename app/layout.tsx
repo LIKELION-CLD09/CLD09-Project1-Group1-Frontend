@@ -1,3 +1,5 @@
+import { MuiThemeProvider } from "@/src/mui/providers/MuiThemeProvider";
+import { AppRouterCacheProvider } from "@mui/material-nextjs/v16-appRouter";
 import localFont from "next/font/local";
 import { ThemeProvider } from "next-themes";
 import "./globals.css";
@@ -17,7 +19,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       suppressHydrationWarning
     >
       <body className="flex min-h-full flex-col">
-        <ThemeProvider attribute="class">{children}</ThemeProvider>
+        <AppRouterCacheProvider options={{ enableCssLayer: true }}>
+          <MuiThemeProvider>
+            <ThemeProvider attribute="class">{children}</ThemeProvider>
+          </MuiThemeProvider>
+        </AppRouterCacheProvider>
       </body>
     </html>
   );
