@@ -12,8 +12,6 @@ export const PageRootContainer = ({
         "flex h-full w-full flex-col items-center",
         // 2. Color
         "bg-white",
-        // 4. Shadow & Border
-        "border-ods__border rounded-tl-4xl border max-xl:rounded-none",
         // 6. Utility
         "overflow-auto",
         //
@@ -21,7 +19,9 @@ export const PageRootContainer = ({
       )}
       {...props}
     >
-      {children}
+      <div className={cn("flex max-w-[800px] flex-col items-center")}>
+        {children}
+      </div>
     </div>
   );
 };

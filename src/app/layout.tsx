@@ -2,6 +2,9 @@ import { MuiThemeProvider } from "@/mui/providers/MuiThemeProvider";
 import { AppRouterCacheProvider } from "@mui/material-nextjs/v16-appRouter";
 import localFont from "next/font/local";
 import { ThemeProvider } from "next-themes";
+
+import "@fullcalendar/react/skeleton.css";
+import "@fullcalendar/mui/monarch/theme.css";
 import "./globals.css";
 
 const pretendard = localFont({

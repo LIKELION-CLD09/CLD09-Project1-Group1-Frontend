@@ -11,8 +11,6 @@ export default function layout({ children }: { children: React.ReactNode }) {
       className={cn(
         // 1. Layout
         "flex h-screen w-full flex-col",
-        // 2. Color
-        "bg-blue-50",
       )}
     >
       <div className={cn("flex h-full w-full flex-1")}>

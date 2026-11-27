@@ -35,5 +35,7 @@
 }
 
 @theme inline {
+  --color-ods__bg1: #fff7e8;
+  --color-ods__bg2: #d9c7a3;
   --color-ods__border: #e2e8f0;
 }

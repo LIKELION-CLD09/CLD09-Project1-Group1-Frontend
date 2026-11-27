@@ -16,11 +16,19 @@ export const GNB = () => {
   };
 
   return (
-    <div className={cn("flex h-17 w-full items-center justify-between px-4")}>
+    <div
+      className={cn(
+        "border-ods__border flex h-17 w-full items-center justify-between border-b px-4",
+      )}
+    >
       <div className={cn("flex w-full")}></div>
 
       <div className={cn("flex")}>
-        <Avatar component="button" onClick={handleClick} />
+        <Avatar
+          component="button"
+          className={cn("h-8 w-8")}
+          onClick={handleClick}
+        />
 
         <Menu
           anchorEl={anchorEl}

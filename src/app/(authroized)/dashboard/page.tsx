@@ -1,28 +1,28 @@
-import { Typography } from "@mui/material";
-import { PageRootContainer } from "../_components/PageRootContainer";
-import { cn } from "@/ui/utils/tailwind/cn";
+"use client";
+
 import Image from "next/image";
+
+import { cn } from "@/ui/utils/tailwind/cn";
+
+import dynamic from "next/dynamic";
+import { PageRootContainer } from "../_components/PageRootContainer";
+
+const CustomCalendar = dynamic(
+  async () =>
+    import("./_components/CustomCalendar").then((mod) => mod.CustomCalendar),
+  { ssr: false },
+);
 
 export default function Page() {
   return (
     <PageRootContainer>
-      <div
-        className={cn(
-          "border-ods__border flex w-full justify-start gap-4 border-b p-6 text-gray-700",
-        )}
-      >
-        <Typography variant="h6">대시보드</Typography>
-      </div>
-
       <section className={cn("flex w-full flex-col items-center")}>
         {/* 캘린더 섹션 */}
-        <div className={cn("relative h-[400px] w-[800px]")}>
-          <Image
-            src="https://raw.githubusercontent.com/mikeham98/react-awesome-calendar/develop/assets/monthly.jpg"
-            alt="calendar"
-            fill
-          />
+        <div className={cn("relative w-full")}>
+          <CustomCalendar />
         </div>
+
+        <div className="h-[600px]"></div>
 
         {/* 차트 섹션 */}
         <div className={cn("relative h-[400px] w-[800px]")}>
