@@ -19,7 +19,7 @@ export const PageRootContainer = ({
       )}
       {...props}
     >
-      <div className={cn("flex max-w-[800px] flex-col items-center")}>
+      <div className={cn("flex w-full max-w-[800px] flex-col items-center")}>
         {children}
       </div>
     </div>

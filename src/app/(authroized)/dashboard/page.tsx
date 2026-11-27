@@ -1,11 +1,11 @@
 "use client";
 
-import Image from "next/image";
-
 import { cn } from "@/ui/utils/tailwind/cn";
 
 import dynamic from "next/dynamic";
 import { PageRootContainer } from "../_components/PageRootContainer";
+import { IncomeExpenseChart } from "./_components/IncomeExpenseChart";
+import { Typography } from "@mui/material";
 
 const CustomCalendar = dynamic(
   async () =>
@@ -16,21 +16,23 @@ const CustomCalendar = dynamic(
 export default function Page() {
   return (
     <PageRootContainer>
-      <section className={cn("flex w-full flex-col items-center")}>
-        {/* 캘린더 섹션 */}
-        <div className={cn("relative w-full")}>
-          <CustomCalendar />
+      <section className={cn("flex w-full flex-col items-center gap-15 py-12")}>
+        {/* 차트 섹션 */}
+        <div className={cn("relative h-[400px] w-full")}>
+          <Typography className={cn("text-2xl font-bold text-gray-600")}>
+            수입/지출 차트
+          </Typography>
+
+          <IncomeExpenseChart />
         </div>
 
-        <div className="h-[600px]"></div>
+        {/* 캘린더 섹션 */}
+        <div className={cn("relative w-full")}>
+          <Typography className={cn("text-2xl font-bold text-gray-600")}>
+            월간 캘린더
+          </Typography>
 
-        {/* 차트 섹션 */}
-        <div className={cn("relative h-[400px] w-[800px]")}>
-          <Image
-            src="https://user-images.githubusercontent.com/1454752/29993250-51208336-8fcf-11e7-9723-a392f307a98d.jpg"
-            alt="chart"
-            fill
-          />
+          <CustomCalendar />
         </div>
       </section>
     </PageRootContainer>
