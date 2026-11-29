@@ -1,80 +1,89 @@
-import { PasswordTextField } from "@/mui/components/PasswordTextField";
-import { Button, TextField, Typography } from "@mui/material";
-import Link from "next/link";
+"use client";
+
+import { FormProvider, useForm } from "react-hook-form";
+import { z } from "zod";
+
+import { SignupPage__AccountInfoSection } from "@/app/signup/_sections/AccountInfoSection";
+import { SignupPage__Header } from "@/app/signup/_sections/Header";
+import { SignupPage__MemberInfoSection } from "@/app/signup/_sections/MemberInfoSection";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { Button } from "@mui/material";
+
+const formSchema = z.object({
+  email: z.email({
+    message: "이메일 형식이 올바르지 않습니다.",
+  }),
+  password: z.string().min(8, {
+    message: "비밀번호는 8자 이상이어야 합니다.",
+  }),
+  passwordConfirm: z.string().min(8, {
+    message: "비밀번호는 8자 이상이어야 합니다.",
+  }),
+  name: z.string().min(2, {
+    message: "이름은 2자 이상이어야 합니다.",
+  }),
+  phone: z.string().regex(/^010\d{4}\d{4}$/, {
+    message: "전화번호 형식이 올바르지 않습니다. (예: 01012345678)",
+  }),
+});
+
+export type FormSchema = z.infer<typeof formSchema>;
 
 export default function Page() {
+  const formMethods = useForm<FormSchema>({
+    resolver: zodResolver(formSchema),
+    defaultValues: {
+      email: "",
+      password: "",
+      passwordConfirm: "",
+      name: "",
+      phone: "",
+    },
+  });
+
+  const handleSubmit = (data: FormSchema) => {
+    // TODO: 회원가입 처리
+
+    alert(`
+TODO: 회원가입 처리
+email: ${data.email}
+password: ${data.password}
+passwordConfirm: ${data.passwordConfirm}
+name: ${data.name}
+phone: ${data.phone}
+      `);
+  };
+
   return (
-    <div className="flex h-screen items-center justify-center">
-      <div className="flex w-full max-w-[400px] flex-col gap-8">
-        <div className="flex flex-col gap-4">
-          <Typography
-            variant="h4"
-            className="text-center leading-normal font-bold whitespace-pre-line text-gray-800"
-          >
-            {"회원가입 하고\n자산관리를 시작해보세요"}
-          </Typography>
+    <FormProvider {...formMethods}>
+      <div className="flex h-screen items-center justify-center">
+        <div className="flex h-full w-full justify-center overflow-auto pt-20 pb-12">
+          <div className="flex h-fit w-full max-w-[400px] flex-col gap-8">
+            <SignupPage__Header />
 
-          {/* 로그인 유도 */}
-          <div className="flex items-center justify-center gap-1">
-            <Typography
-              variant="body1"
-              className="text-center font-light text-gray-500"
-            >
-              이미 계정이 있으신가요?
-            </Typography>
+            {/* Form */}
+            <div className="flex flex-col gap-12">
+              {/* 계정 정보 */}
+              <SignupPage__AccountInfoSection />
 
-            <Link href="/signin">
-              <Button
-                variant="text"
-                size="small"
-                className="text-sm font-semibold underline"
-              >
-                <span className="font-semibold">로그인하기</span>
-              </Button>
-            </Link>
-          </div>
-        </div>
+              <div className="flex flex-col gap-10">
+                {/* 개인 정보 */}
+                <SignupPage__MemberInfoSection />
 
-        {/* Form */}
-        <div className="flex flex-col gap-12">
-          {/* 계정 정보 */}
-          <section className="flex flex-col gap-2">
-            <Typography variant="subtitle1" className="font-bold text-gray-700">
-              계정 정보
-            </Typography>
-
-            <div className="flex flex-col gap-8">
-              <TextField label="이메일" type="email" />
-
-              <div className="flex flex-col gap-4">
-                <PasswordTextField label="비밀번호" />
-                <PasswordTextField label="비밀번호 확인" />
+                <Button
+                  variant="contained"
+                  size="large"
+                  type="button"
+                  disabled={!formMethods.formState.isValid}
+                  onClick={formMethods.handleSubmit(handleSubmit)}
+                >
+                  가입 완료
+                </Button>
               </div>
             </div>
-          </section>
-
-          {/* 개인 정보 */}
-          <div className="flex flex-col gap-10">
-            <section className="flex flex-col gap-2">
-              <Typography
-                variant="subtitle1"
-                className="font-bold text-gray-700"
-              >
-                개인 정보
-              </Typography>
-
-              <div className="flex flex-col gap-4">
-                <TextField label="이름" />
-                <TextField label="전화번호" type="tel" />
-              </div>
-            </section>
-
-            <Button variant="contained" size="large">
-              가입 완료
-            </Button>
           </div>
         </div>
       </div>
-    </div>
+    </FormProvider>
   );
 }

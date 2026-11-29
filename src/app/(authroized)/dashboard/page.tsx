@@ -16,7 +16,7 @@ const CustomCalendar = dynamic(
 export default function Page() {
   return (
     <PageRootContainer>
-      <section className={cn("flex w-full flex-col items-center gap-15 py-12")}>
+      <section className={cn("flex w-full flex-col items-center gap-20 py-12")}>
         {/* 차트 섹션 */}
         <div className={cn("relative h-[400px] w-full")}>
           <Typography className={cn("text-2xl font-bold text-gray-600")}>
