@@ -86,7 +86,7 @@ export const IncomeExpenseChart = () => {
 
   return (
     <div className={cn("flex h-full w-full flex-col gap-3")}>
-      <div className={cn("flex w-full items-center justify-end")}>
+      <div className={cn("flex w-full items-center justify-end pr-6")}>
         <ToggleButtonGroup
           exclusive
           onChange={handlePeriodChange}

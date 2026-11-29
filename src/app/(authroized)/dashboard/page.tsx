@@ -16,23 +16,37 @@ const CustomCalendar = dynamic(
 export default function Page() {
   return (
     <PageRootContainer>
-      <section className={cn("flex w-full flex-col items-center gap-20 py-12")}>
+      <section
+        className={cn("flex w-full flex-col items-center gap-20 pt-12 pb-20")}
+      >
         {/* 차트 섹션 */}
-        <div className={cn("relative h-[400px] w-full")}>
+        <div className={cn("relative flex h-[400px] w-full flex-col gap-4")}>
           <Typography className={cn("text-2xl font-bold text-gray-600")}>
             수입/지출 차트
           </Typography>
 
-          <IncomeExpenseChart />
+          <div
+            className={cn(
+              "border-ods__border flex h-full w-full overflow-hidden rounded-[20px] border py-6 pl-4",
+            )}
+          >
+            <IncomeExpenseChart />
+          </div>
         </div>
 
         {/* 캘린더 섹션 */}
-        <div className={cn("relative w-full")}>
+        <div className={cn("relative flex w-full flex-col gap-4")}>
           <Typography className={cn("text-2xl font-bold text-gray-600")}>
             월간 캘린더
           </Typography>
 
-          <CustomCalendar />
+          <div
+            className={cn(
+              "border-ods__border flex h-full w-full overflow-hidden rounded-[20px] border",
+            )}
+          >
+            <CustomCalendar />
+          </div>
         </div>
       </section>
     </PageRootContainer>

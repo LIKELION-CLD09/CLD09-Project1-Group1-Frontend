@@ -17,7 +17,6 @@ export const CalendarMonthHeader = ({
   const buttonState = controller.getButtonState();
   const title = (() => {
     const date = controller.getDate();
-
     if (!date) {
       return "";
     }
@@ -29,7 +28,7 @@ export const CalendarMonthHeader = ({
   })();
 
   return (
-    <div className="flex items-center justify-center gap-2 py-3">
+    <div className="border-ods__border flex items-center justify-center gap-2 border-b py-6">
       <IconButton
         onClick={() => controller.prev()}
         disabled={buttonState.prev.isDisabled}

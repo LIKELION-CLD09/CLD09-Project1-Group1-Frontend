@@ -18,13 +18,21 @@ const muiTheme = createTheme({
     secondary: {
       main: "rgba(244, 201, 93, 0.7)",
     },
+    divider: "#e2e8f0",
   },
   components: {
     MuiOutlinedInput: {
       styleOverrides: {
-        root: {
+        root: ({ theme }) => ({
           borderRadius: 12,
-        },
+          "& .MuiOutlinedInput-notchedOutline": {
+            borderColor: theme.palette.divider,
+          },
+          "&:hover:not(.Mui-disabled):not(.Mui-error) .MuiOutlinedInput-notchedOutline":
+            {
+              borderColor: theme.palette.primary.main,
+            },
+        }),
       },
     },
     MuiButton: {

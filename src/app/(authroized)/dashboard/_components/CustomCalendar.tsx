@@ -1,5 +1,8 @@
 "use client";
 
+import { format, getDate, isWeekend as isWeekendDate } from "date-fns";
+
+import { cn } from "@/ui/utils/tailwind/cn";
 import EventCalendarViews from "@fullcalendar/mui/monarch/EventCalendarViews";
 import {
   DateClickInfo,
@@ -11,8 +14,6 @@ import interactionPlugin from "@fullcalendar/react/interaction";
 import listPlugin from "@fullcalendar/react/list";
 import multiMonthPlugin from "@fullcalendar/react/multimonth";
 import timeGridPlugin from "@fullcalendar/react/timegrid";
-
-import { cn } from "@/ui/utils/tailwind/cn";
 
 import { CalendarMonthHeader } from "./CalendarMonthHeader";
 
@@ -50,8 +51,30 @@ export const CustomCalendar = () => {
         locale="ko"
         navLinkDayClick="timeGridDay"
         navLinkWeekClick="timeGridWeek"
-        dayCellTopContent={(info) => Helper.renderDayCellTopContent(info.date)}
-        dayCellClass={() => cn("cursor-pointer hover:bg-[#fafafa]")}
+        dayCellTopContent={(info) =>
+          Helper.formatWeekendLabel(
+            info.date,
+            Helper.formatDayCellLabel(info.date),
+          )
+        }
+        dayHeaderContent={(info) =>
+          Helper.formatWeekendLabel(info.date, info.text)
+        }
+        dayHeaderClass={(info) => {
+          return cn(
+            "fc-monarch-a65",
+            "fc-monarch-UZp",
+            info.isMajor ? "fc-monarch-I55" : "fc-monarch-G56",
+            info.isDisabled && !info.inPopover && "fc-monarch-IKt",
+          );
+        }}
+        dayCellClass={(info) => {
+          return cn(
+            "fc-monarch-UZp",
+            info.isMajor ? "fc-monarch-I55" : "fc-monarch-G56",
+            "cursor-pointer hover:bg-[#fafafa]",
+          );
+        }}
         dateClick={handleDateClick}
         eventClick={handleEventClick}
         events={demoEvents}
@@ -62,22 +85,25 @@ export const CustomCalendar = () => {
 
 class Helper {
   /**
-   * 해당 날짜가 주말인지 여부
+   * 주말일 때 빨간색 텍스트
    */
-  static isWeekend(date: Date) {
-    const dayOfWeek = date.getDay();
-    return dayOfWeek === 0 || dayOfWeek === 6;
+  static formatWeekendLabel(date: Date, label: string) {
+    return isWeekendDate(date) ? (
+      <span className="text-red-500">{label}</span>
+    ) : (
+      <span>{label}</span>
+    );
   }
 
   /**
-   * 해당 날짜의 텍스트 컨텐츠
+   * 매월 1일만 `n월 n일`, 그 외는 일자만
    */
-  static renderDayCellTopContent(date: Date) {
-    const dayLabel = String(date.getDate());
-    return this.isWeekend(date) ? (
-      <span className="text-red-500">{dayLabel}</span>
-    ) : (
-      dayLabel
-    );
+  static formatDayCellLabel(date: Date) {
+    const day = getDate(date);
+    if (day === 1) {
+      return format(date, "M월 d일");
+    }
+
+    return format(date, "d");
   }
 }
