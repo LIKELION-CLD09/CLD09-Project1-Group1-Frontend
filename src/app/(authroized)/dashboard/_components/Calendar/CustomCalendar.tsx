@@ -18,7 +18,7 @@ import timeGridPlugin from "@fullcalendar/react/timegrid";
 import { CalendarMonthHeader } from "./_sections/CalendarMonthHeader";
 
 import { overlay } from "overlay-kit";
-import { Dialog, DialogContent, DialogTitle, Typography } from "@mui/material";
+import { DayTransactionsDialog } from "./_components/DayTansactionsDialog";
 
 const demoEvents = [
   { title: "event 1", date: "2026-11-26" },
@@ -32,9 +32,7 @@ export const CustomCalendar = () => {
     // alert(`빈 칸 클릭\n날짜: ${dateStr}${allDay ? " (종일)" : ""}`);
 
     overlay.open(({ isOpen, close }) => (
-      <Dialog open={isOpen} onClose={close}>
-        <div>asd</div>
-      </Dialog>
+      <DayTransactionsDialog open={isOpen} onClose={close} />
     ));
   };
 

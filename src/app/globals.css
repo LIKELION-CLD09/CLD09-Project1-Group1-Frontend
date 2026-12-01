@@ -39,3 +39,8 @@
   --color-ods__bg2: #d9c7a3;
   --color-ods__border: #e2e8f0;
 }
+
+/* Animation */
+@utility ods__animate__default {
+  @apply transition-all duration-200 ease-in-out;
+}
