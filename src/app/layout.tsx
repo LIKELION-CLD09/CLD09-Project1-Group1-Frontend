@@ -1,3 +1,5 @@
+"use client";
+
 import { MuiThemeProvider } from "@/mui/providers/MuiThemeProvider";
 import { AppRouterCacheProvider } from "@mui/material-nextjs/v16-appRouter";
 import localFont from "next/font/local";
@@ -7,6 +9,8 @@ import { OverlayProvider } from "overlay-kit";
 import "@fullcalendar/react/skeleton.css";
 import "@fullcalendar/mui/monarch/theme.css";
 import "./globals.css";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { NuqsAdapter } from "nuqs/adapters/next/app";
 
 const pretendard = localFont({
   src: "./fonts/pretendard/PretendardVariable.woff2",
@@ -16,6 +20,8 @@ const pretendard = localFont({
 });
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
+  const queryClient = new QueryClient();
+
   return (
     <html
       lang="ko"
@@ -26,7 +32,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <AppRouterCacheProvider options={{ enableCssLayer: true }}>
           <MuiThemeProvider>
             <ThemeProvider attribute="class">
-              <OverlayProvider>{children}</OverlayProvider>
+              <QueryClientProvider client={queryClient}>
+                <OverlayProvider>
+                  <NuqsAdapter>{children}</NuqsAdapter>
+                </OverlayProvider>
+              </QueryClientProvider>
             </ThemeProvider>
           </MuiThemeProvider>
         </AppRouterCacheProvider>

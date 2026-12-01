@@ -20,14 +20,20 @@ export const GNB = () => {
   };
 
   const handleSignout = async () => {
-    await SignoutApi.signout(localStorage.getItem("refreshToken") || "");
+    try {
+      await SignoutApi.signout(localStorage.getItem("refreshToken") || "");
 
-    localStorage.removeItem("accessToken");
-    localStorage.removeItem("refreshToken");
+      localStorage.removeItem("accessToken");
+      localStorage.removeItem("refreshToken");
 
-    alert("로그아웃에 성공했습니다.");
+      alert("로그아웃에 성공했습니다.");
 
-    router.replace("/signin");
+      router.replace("/signin");
+    } catch (error) {
+      console.error(error);
+    } finally {
+      router.replace("/signin");
+    }
   };
 
   return (

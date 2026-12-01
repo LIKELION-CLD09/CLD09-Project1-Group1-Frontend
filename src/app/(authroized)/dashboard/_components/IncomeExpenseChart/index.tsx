@@ -14,6 +14,8 @@ import {
   YAxis,
   type XAxisTickContentProps,
 } from "recharts";
+import { TransactionsApi } from "@/infra/api/transactions/api";
+import { useQuery } from "@tanstack/react-query";
 
 type IncomeExpenseSource = {
   year: number;
@@ -53,7 +55,27 @@ const CHART_COLORS = {
  * 수입/지출 차트 (월별)
  */
 export const IncomeExpenseChart = () => {
-  const chartData = useMemo(() => Helper.toChartData(MOCK_MONTHLY_SOURCE), []);
+  const { data } = useQuery({
+    queryKey: ["transactions"],
+    queryFn: () => TransactionsApi.searchTransactions(),
+  });
+
+  //data 를 IncomeExpenseSource[] 로 변환
+  const incomeExpenseSource = data?.map((item) => {
+    const isIncome = item.type === "INCOME";
+
+    return {
+      year: new Date(item.date).getFullYear(),
+      month: new Date(item.date).getMonth() + 1,
+      income: isIncome ? item.amount : 0,
+      expense: isIncome ? 0 : item.amount,
+    };
+  });
+
+  const chartData = useMemo(
+    () => Helper.toChartData(incomeExpenseSource ?? []),
+    [incomeExpenseSource],
+  );
 
   return (
     <div className={cn("flex h-full w-full flex-col")}>

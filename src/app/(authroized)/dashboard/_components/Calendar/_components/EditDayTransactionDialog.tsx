@@ -15,6 +15,8 @@ import {
   ToggleButtonGroup,
   Typography,
 } from "@mui/material";
+import { useQuery } from "@tanstack/react-query";
+import { TransactionsApi } from "@/infra/api/transactions/api";
 
 const FormSchema = z.object({
   category: z.string().min(1, {
@@ -36,9 +38,8 @@ type FormValues = z.infer<typeof FormSchema>;
 export type EditDayTransactionDialogProps = {
   open: boolean;
   onClose: () => void;
-  transactionId: string;
-  transactionDate?: string;
-  defaultValues: FormValues;
+  transactionId: number;
+  transactionDate: string;
 };
 
 /**
@@ -49,30 +50,68 @@ export const EditDayTransactionDialog = ({
   onClose,
   transactionId,
   transactionDate,
-  defaultValues,
 }: EditDayTransactionDialogProps) => {
+  const { data } = useQuery({
+    queryKey: ["transactions", transactionId],
+    queryFn: () => TransactionsApi.getTransaction(+transactionId),
+  });
+
   const { formState, getValues, register, setValue, handleSubmit, reset } =
     useForm<FormValues>({
       resolver: zodResolver(FormSchema),
-      defaultValues,
+      defaultValues: {
+        type: "INCOME",
+        category: "",
+        amount: 0,
+        memo: "",
+      },
     });
 
   useEffect(() => {
-    if (open) {
-      reset(defaultValues);
+    if (!data) {
+      return;
     }
-  }, [open, defaultValues, reset]);
+
+    reset({
+      type: data?.type as "INCOME" | "EXPENSES",
+      category: data?.category,
+      amount: data?.amount,
+      memo: data?.memo,
+    });
+  }, [open, data, reset]);
 
   const _handleSubmit = async (values: FormValues) => {
-    alert(JSON.stringify({ transactionId, ...values }, null, 2));
+    try {
+      await TransactionsApi.updateTransaction(+transactionId, {
+        date: transactionDate,
+        category: values.category,
+        type: values.type,
+        amount: values.amount,
+        description: values.memo,
+      });
+
+      alert("거래내역 수정에 성공했습니다.");
+      onClose();
+    } catch (error) {
+      console.error(error);
+      alert("거래내역 수정에 실패했습니다.");
+    }
   };
 
-  const handleDelete = () => {
+  const handleDelete = async () => {
     if (!confirm("정말 거래내역을 삭제하시겠습니까?")) {
       return;
     }
 
-    alert(`거래내역 삭제: ${transactionId}`);
+    try {
+      await TransactionsApi.deleteTransaction(+transactionId);
+
+      alert("거래내역 삭제에 성공했습니다.");
+      onClose();
+    } catch (error) {
+      console.error(error);
+      alert("거래내역 삭제에 실패했습니다.");
+    }
   };
 
   return (
@@ -144,6 +183,7 @@ export const EditDayTransactionDialog = ({
               label="카테고리"
               error={!!formState.errors.category}
               helperText={formState.errors.category?.message}
+              defaultValue={getValues("category")}
               {...register("category")}
             />
 
@@ -156,6 +196,7 @@ export const EditDayTransactionDialog = ({
               slotProps={{
                 htmlInput: { min: 1, step: 1, inputMode: "numeric" },
               }}
+              defaultValue={getValues("amount")}
               {...register("amount", { valueAsNumber: true })}
             />
 
@@ -167,6 +208,7 @@ export const EditDayTransactionDialog = ({
               maxRows={3}
               error={!!formState.errors.memo}
               helperText={formState.errors.memo?.message}
+              defaultValue={getValues("memo")}
               {...register("memo")}
             />
 

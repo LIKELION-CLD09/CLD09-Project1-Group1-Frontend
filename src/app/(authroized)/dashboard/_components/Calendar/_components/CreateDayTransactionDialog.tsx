@@ -14,6 +14,7 @@ import {
   ToggleButtonGroup,
   Typography,
 } from "@mui/material";
+import { TransactionsApi } from "@/infra/api/transactions/api";
 
 const FormSchema = z.object({
   category: z.string().min(1, {
@@ -35,7 +36,7 @@ type FormValues = z.infer<typeof FormSchema>;
 export type CreateDayTransactionDialogProps = {
   open: boolean;
   onClose: () => void;
-  transactionDate?: string;
+  transactionDate: string;
 };
 
 /**
@@ -58,7 +59,21 @@ export const CreateDayTransactionDialog = ({
     });
 
   const onSubmit = async (values: FormValues) => {
-    alert(JSON.stringify(values, null, 2));
+    try {
+      await TransactionsApi.createTransaction({
+        date: transactionDate,
+        category: values.category,
+        type: values.type,
+        amount: values.amount,
+        description: values.memo,
+      });
+
+      alert("거래내역 생성에 성공했습니다.");
+      onClose();
+    } catch (error) {
+      console.error(error);
+      alert("거래내역 생성에 실패했습니다.");
+    }
   };
 
   return (

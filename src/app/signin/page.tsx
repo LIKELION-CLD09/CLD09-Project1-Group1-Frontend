@@ -37,8 +37,6 @@ export default function Page() {
         password: data.password,
       });
 
-      alert(JSON.stringify(res));
-
       localStorage.setItem("accessToken", res.accessToken);
       localStorage.setItem("refreshToken", res.refreshToken);
 

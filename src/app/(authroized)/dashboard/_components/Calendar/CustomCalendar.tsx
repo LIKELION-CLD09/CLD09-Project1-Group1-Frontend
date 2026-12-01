@@ -19,26 +19,27 @@ import { CalendarMonthHeader } from "./_sections/CalendarMonthHeader";
 
 import { overlay } from "overlay-kit";
 import { DayTransactionsDialog } from "./_components/DayTansactionsDialog";
-
-const demoEvents = [
-  { title: "event 1", date: "2026-11-26" },
-  { title: "event 2", date: "2026-11-27" },
-];
+import { useQuery } from "@tanstack/react-query";
+import { TransactionsApi } from "@/infra/api/transactions/api";
+import { useQueryState } from "nuqs";
 
 export const CustomCalendar = () => {
+  const events = useCustomCalendarEvents();
   const controller = useCalendarController();
 
   const handleDateClick = ({ dateStr, allDay }: DateClickInfo) => {
-    // alert(`빈 칸 클릭\n날짜: ${dateStr}${allDay ? " (종일)" : ""}`);
-
     overlay.open(({ isOpen, close }) => (
-      <DayTransactionsDialog open={isOpen} onClose={close} />
+      <DayTransactionsDialog open={isOpen} onClose={close} date={dateStr} />
     ));
   };
 
   const handleEventClick = ({ event }: EventClickInfo) => {
     overlay.open(({ isOpen, close }) => (
-      <DayTransactionsDialog open={isOpen} onClose={close} />
+      <DayTransactionsDialog
+        open={isOpen}
+        onClose={close}
+        date={event.startStr}
+      />
     ));
   };
 
@@ -86,7 +87,7 @@ export const CustomCalendar = () => {
         }}
         dateClick={handleDateClick}
         eventClick={handleEventClick}
-        events={demoEvents}
+        events={events}
       />
     </div>
   );
@@ -116,3 +117,42 @@ class Helper {
     return format(date, "d");
   }
 }
+
+/**
+ * 데이터를 불러와서 날짜로 그룹화하고, 연월별 개수 리턴
+ */
+const useCustomCalendarEvents = () => {
+  const [yearMonth] = useQueryState("yearMonth", {
+    defaultValue: format(new Date(), "yyyy-MM"),
+  });
+
+  const { data } = useQuery({
+    queryKey: ["transactions", yearMonth],
+    queryFn: () =>
+      TransactionsApi.searchTransactions({
+        yearMonth,
+      }),
+  });
+
+  const events =
+    data?.map((transaction) => ({
+      title: transaction.category,
+      date: transaction.date,
+    })) || [];
+
+  const r = events.reduce(
+    (acc, event) => {
+      if (!acc[event.date]) {
+        acc[event.date] = 0;
+      }
+      acc[event.date]++;
+      return acc;
+    },
+    {} as Record<string, number>,
+  );
+
+  return Object.entries(r).map(([date, count]) => ({
+    title: `${count}건`,
+    date,
+  }));
+};

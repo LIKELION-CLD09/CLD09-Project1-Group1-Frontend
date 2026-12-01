@@ -7,6 +7,9 @@ import {
 import { IconButton, Typography } from "@mui/material";
 
 import type { CalendarController } from "@fullcalendar/react";
+import { useQueryState } from "nuqs";
+import { addMonths, format, parse, subMonths } from "date-fns";
+import { useEffect } from "react";
 type CalendarMonthHeaderProps = {
   controller: CalendarController;
 };
@@ -14,6 +17,16 @@ type CalendarMonthHeaderProps = {
 export const CalendarMonthHeader = ({
   controller,
 }: CalendarMonthHeaderProps) => {
+  const [yearMonth, setYearMonth] = useQueryState("yearMonth");
+
+  useEffect(() => {
+    if (!yearMonth) {
+      return;
+    }
+
+    controller.gotoDate(parse(yearMonth, "yyyy-MM", new Date()));
+  }, [yearMonth]);
+
   const buttonState = controller.getButtonState();
   const title = (() => {
     const date = controller.getDate();
@@ -27,10 +40,30 @@ export const CalendarMonthHeader = ({
     }).format(date);
   })();
 
+  const handlePrev = () => {
+    const date = controller.getDate();
+    if (!date) {
+      return;
+    }
+
+    setYearMonth(format(subMonths(date, 1), "yyyy-MM"));
+    controller.prev();
+  };
+
+  const handleNext = () => {
+    const date = controller.getDate();
+    if (!date) {
+      return;
+    }
+
+    setYearMonth(format(addMonths(date, 1), "yyyy-MM"));
+    controller.next();
+  };
+
   return (
     <div className="border-ods__border flex items-center justify-center gap-2 border-b py-6">
       <IconButton
-        onClick={() => controller.prev()}
+        onClick={handlePrev}
         disabled={buttonState.prev.isDisabled}
         size="small"
       >
@@ -46,7 +79,7 @@ export const CalendarMonthHeader = ({
       </Typography>
 
       <IconButton
-        onClick={() => controller.next()}
+        onClick={handleNext}
         disabled={buttonState.next.isDisabled}
         size="small"
       >
