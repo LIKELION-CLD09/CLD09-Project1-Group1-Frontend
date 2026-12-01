@@ -27,7 +27,7 @@ export default function Page() {
 
           <div
             className={cn(
-              "border-ods__border flex h-full w-full overflow-hidden rounded-[20px] border py-6 pl-4",
+              "border-ods__border flex h-full w-full overflow-hidden rounded-[20px] border pt-10 pb-6 pl-4",
             )}
           >
             <IncomeExpenseChart />

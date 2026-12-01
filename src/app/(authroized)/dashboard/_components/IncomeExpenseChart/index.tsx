@@ -1,9 +1,8 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 
 import { cn } from "@/ui/utils/tailwind/cn";
-import { ToggleButton, ToggleButtonGroup } from "@mui/material";
 import {
   Area,
   AreaChart,
@@ -16,12 +15,9 @@ import {
   type XAxisTickContentProps,
 } from "recharts";
 
-type PeriodType = "week" | "month";
-
 type IncomeExpenseSource = {
   year: number;
   month: number;
-  weekInMonth?: number;
   income: number;
   expense: number;
 };
@@ -29,18 +25,9 @@ type IncomeExpenseSource = {
 type IncomeExpenseDatum = IncomeExpenseSource & {
   /** 툴팁 등 한 줄 표시용 */
   label: string;
-  /** X축 틱 (주별일 때 줄바꿈 포함 가능) */
+  /** X축 틱 */
   xAxisLabel: string;
 };
-
-const MOCK_WEEKLY_SOURCE: IncomeExpenseSource[] = [
-  { year: 2026, month: 3, weekInMonth: 1, income: 420_000, expense: 280_000 },
-  { year: 2026, month: 3, weekInMonth: 2, income: 510_000, expense: 320_000 },
-  { year: 2026, month: 4, weekInMonth: 1, income: 380_000, expense: 410_000 },
-  { year: 2026, month: 4, weekInMonth: 2, income: 620_000, expense: 290_000 },
-  { year: 2026, month: 5, weekInMonth: 1, income: 480_000, expense: 360_000 },
-  { year: 2026, month: 5, weekInMonth: 2, income: 550_000, expense: 310_000 },
-];
 
 const MOCK_MONTHLY_SOURCE: IncomeExpenseSource[] = [
   { year: 2026, month: 3, income: 1_820_000, expense: 1_240_000 },
@@ -63,41 +50,13 @@ const CHART_COLORS = {
 } as const;
 
 /**
- * 수입/지출 차트
+ * 수입/지출 차트 (월별)
  */
 export const IncomeExpenseChart = () => {
-  const [periodType, setPeriodType] = useState<PeriodType>("month");
-
-  const chartData = useMemo(() => {
-    const source =
-      periodType === "week" ? MOCK_WEEKLY_SOURCE : MOCK_MONTHLY_SOURCE;
-
-    return Helper.toChartData(periodType, source);
-  }, [periodType]);
-
-  const handlePeriodChange = (
-    _event: React.MouseEvent<HTMLElement>,
-    next: PeriodType | null,
-  ) => {
-    if (next) {
-      setPeriodType(next);
-    }
-  };
+  const chartData = useMemo(() => Helper.toChartData(MOCK_MONTHLY_SOURCE), []);
 
   return (
-    <div className={cn("flex h-full w-full flex-col gap-3")}>
-      <div className={cn("flex w-full items-center justify-end pr-6")}>
-        <ToggleButtonGroup
-          exclusive
-          onChange={handlePeriodChange}
-          size="small"
-          value={periodType}
-        >
-          <ToggleButton value="week">주별</ToggleButton>
-          <ToggleButton value="month">월별</ToggleButton>
-        </ToggleButtonGroup>
-      </div>
-
+    <div className={cn("flex h-full w-full flex-col")}>
       <div className={cn("relative min-h-0 w-full flex-1")}>
         <ResponsiveContainer height="100%" width="100%">
           <AreaChart
@@ -106,7 +65,7 @@ export const IncomeExpenseChart = () => {
               top: 8,
               right: 24,
               left: 4,
-              bottom: periodType === "week" ? 20 : 4,
+              bottom: 4,
             }}
           >
             <defs>
@@ -296,7 +255,6 @@ const IncomeExpenseXAxisTick = ({
   const xPos = toSvgCoordinate(x);
   const yPos = toSvgCoordinate(y);
   const value = String(payload.value ?? "");
-  const lines = value.includes("\n") ? value.split("\n") : [value];
   const textAnchor = resolveXAxisTickTextAnchor(index, visibleTicksCount);
 
   return (
@@ -307,15 +265,9 @@ const IncomeExpenseXAxisTick = ({
       x={xPos}
       y={yPos}
     >
-      {lines.map((line, lineIndex) => (
-        <tspan
-          key={`${line}-${lineIndex}`}
-          dy={lineIndex === 0 ? 8 : 14}
-          x={xPos}
-        >
-          {line}
-        </tspan>
-      ))}
+      <tspan dy={8} x={xPos}>
+        {value}
+      </tspan>
     </text>
   );
 };
@@ -329,43 +281,25 @@ class Helper {
   }
 
   /**
-   * 차트 X축 라벨 포맷팅
+   * 차트 X축·툴팁 라벨 (`YYYY-MM`)
    */
-  static formatXAxisLabel(periodType: PeriodType, item: IncomeExpenseSource) {
-    const yearMonth = `${item.year}-${this.padTwoDigits(item.month)}`;
-
-    if (periodType === "month") {
-      return yearMonth;
-    }
-
-    return `${yearMonth}\n${item.weekInMonth ?? 1}주차`;
-  }
-
-  /**
-   * 툴팁·한 줄 라벨 포맷팅
-   */
-  static formatTooltipLabel(periodType: PeriodType, item: IncomeExpenseSource) {
-    const yearMonth = `${item.year}-${this.padTwoDigits(item.month)}`;
-
-    if (periodType === "month") {
-      return yearMonth;
-    }
-
-    return `${yearMonth} ${item.weekInMonth ?? 1}주차`;
+  static formatMonthLabel(item: IncomeExpenseSource) {
+    return `${item.year}-${this.padTwoDigits(item.month)}`;
   }
 
   /**
    * 차트 데이터 변환
    */
-  static toChartData(
-    periodType: PeriodType,
-    source: IncomeExpenseSource[],
-  ): IncomeExpenseDatum[] {
-    return source.map((item) => ({
-      ...item,
-      label: this.formatTooltipLabel(periodType, item),
-      xAxisLabel: this.formatXAxisLabel(periodType, item),
-    }));
+  static toChartData(source: IncomeExpenseSource[]): IncomeExpenseDatum[] {
+    return source.map((item) => {
+      const label = this.formatMonthLabel(item);
+
+      return {
+        ...item,
+        label,
+        xAxisLabel: label,
+      };
+    });
   }
 
   /**
