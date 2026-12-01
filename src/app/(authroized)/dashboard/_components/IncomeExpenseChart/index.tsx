@@ -1,8 +1,5 @@
 "use client";
 
-import { useMemo } from "react";
-
-import { cn } from "@/ui/utils/tailwind/cn";
 import {
   Area,
   AreaChart,
@@ -11,18 +8,20 @@ import {
   ResponsiveContainer,
   Tooltip,
   XAxis,
+  XAxisTickContentProps,
   YAxis,
-  type XAxisTickContentProps,
 } from "recharts";
-import { TransactionsApi } from "@/infra/api/transactions/api";
-import { useQuery } from "@tanstack/react-query";
-import { TransactionType } from "@/domain/transaction/type";
+
+import { cn } from "@/ui/utils/tailwind/cn";
+
+import { useIncomeExpenseChart } from "./hooks/useIncomeExpenseChart";
 
 type IncomeExpenseSource = {
   year: number;
   month: number;
   income: number;
   expense: number;
+  count: number;
 };
 
 type IncomeExpenseDatum = IncomeExpenseSource & {
@@ -37,6 +36,7 @@ const CHART_COLORS = {
   expense: "#d97706",
   grid: "#e8eaed",
   axis: "#9aa0a6",
+  count: "#9aa0a6",
   tooltipBorder: "#e8eaed",
   tooltipBg: "#ffffff",
   tooltipText: "#3c4043",
@@ -47,27 +47,7 @@ const CHART_COLORS = {
  * 수입/지출 차트 (월별)
  */
 export const IncomeExpenseChart = () => {
-  const { data } = useQuery({
-    queryKey: ["transactions"],
-    queryFn: () => TransactionsApi.searchTransactions(),
-  });
-
-  //data 를 IncomeExpenseSource[] 로 변환
-  const incomeExpenseSource = data?.map((item) => {
-    const isIncome = item.type === TransactionType.INCOME;
-
-    return {
-      year: new Date(item.date).getFullYear(),
-      month: new Date(item.date).getMonth() + 1,
-      income: isIncome ? item.amount : 0,
-      expense: isIncome ? 0 : item.amount,
-    };
-  });
-
-  const chartData = useMemo(
-    () => Helper.toChartData(incomeExpenseSource ?? []),
-    [incomeExpenseSource],
-  );
+  const { chartData } = useIncomeExpenseChart();
 
   return (
     <div className={cn("flex h-full w-full flex-col")}>
@@ -217,7 +197,7 @@ const IncomeExpenseTooltip = ({
         className={cn("ods__typo__caption font-medium")}
         style={{ color: CHART_COLORS.tooltipMuted }}
       >
-        {tooltipTitle}
+        {tooltipTitle} ({datum?.count}건)
       </span>
       <span
         className={cn("ods__typo__label-small font-semibold")}
@@ -235,21 +215,9 @@ const IncomeExpenseTooltip = ({
   );
 };
 
-const resolveXAxisTickTextAnchor = (
-  index: number,
-  visibleTicksCount: number,
-): "start" | "middle" | "end" => {
-  if (index === 0) {
-    return "start";
-  }
-
-  if (index === visibleTicksCount - 1) {
-    return "end";
-  }
-
-  return "middle";
-};
-
+/**
+ * SVG 좌표 변환
+ */
 const toSvgCoordinate = (value: number | string) => {
   if (typeof value === "number") {
     return value;
@@ -259,6 +227,9 @@ const toSvgCoordinate = (value: number | string) => {
   return Number.isNaN(parsed) ? 0 : parsed;
 };
 
+/**
+ * 수입/지출 차트 X축 틱
+ */
 const IncomeExpenseXAxisTick = ({
   index,
   payload,
@@ -269,7 +240,17 @@ const IncomeExpenseXAxisTick = ({
   const xPos = toSvgCoordinate(x);
   const yPos = toSvgCoordinate(y);
   const value = String(payload.value ?? "");
-  const textAnchor = resolveXAxisTickTextAnchor(index, visibleTicksCount);
+
+  const textAnchor = (() => {
+    if (index === 0) {
+      return "start";
+    }
+    if (index === visibleTicksCount - 1) {
+      return "end";
+    }
+
+    return "middle";
+  })();
 
   return (
     <text
@@ -287,35 +268,6 @@ const IncomeExpenseXAxisTick = ({
 };
 
 class Helper {
-  /**
-   * 두 자리 숫자로 패딩
-   */
-  static padTwoDigits(value: number) {
-    return String(value).padStart(2, "0");
-  }
-
-  /**
-   * 차트 X축·툴팁 라벨 (`YYYY-MM`)
-   */
-  static formatMonthLabel(item: IncomeExpenseSource) {
-    return `${item.year}-${this.padTwoDigits(item.month)}`;
-  }
-
-  /**
-   * 차트 데이터 변환
-   */
-  static toChartData(source: IncomeExpenseSource[]): IncomeExpenseDatum[] {
-    return source.map((item) => {
-      const label = this.formatMonthLabel(item);
-
-      return {
-        ...item,
-        label,
-        xAxisLabel: label,
-      };
-    });
-  }
-
   /**
    * 원 단위 포맷팅
    */

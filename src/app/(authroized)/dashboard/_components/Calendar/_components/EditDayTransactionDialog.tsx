@@ -18,6 +18,7 @@ import {
 import { useQuery } from "@tanstack/react-query";
 import { TransactionsApi } from "@/infra/api/transactions/api";
 import { TransactionType } from "@/domain/transaction/type";
+import { queryClient } from "@/app/layout";
 
 const FormSchema = z.object({
   category: z.string().min(1, {
@@ -91,6 +92,7 @@ export const EditDayTransactionDialog = ({
       });
 
       alert("거래내역 수정에 성공했습니다.");
+      queryClient.invalidateQueries({ queryKey: ["transactions"] });
       onClose();
     } catch (error) {
       console.error(error);
@@ -107,6 +109,7 @@ export const EditDayTransactionDialog = ({
       await TransactionsApi.deleteTransaction(+transactionId);
 
       alert("거래내역 삭제에 성공했습니다.");
+      queryClient.invalidateQueries({ queryKey: ["transactions"] });
       onClose();
     } catch (error) {
       console.error(error);

@@ -19,9 +19,9 @@ const pretendard = localFont({
   variable: "--font-pretendard",
 });
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
-  const queryClient = new QueryClient();
+export const queryClient = new QueryClient();
 
+export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="ko"

@@ -16,6 +16,7 @@ import {
   ToggleButtonGroup,
   Typography,
 } from "@mui/material";
+import { queryClient } from "@/app/layout";
 
 const FormSchema = z.object({
   category: z.string().min(1, {
@@ -69,6 +70,7 @@ export const CreateDayTransactionDialog = ({
       });
 
       alert("거래내역 생성에 성공했습니다.");
+      queryClient.invalidateQueries({ queryKey: ["transactions"] });
       onClose();
     } catch (error) {
       console.error(error);
