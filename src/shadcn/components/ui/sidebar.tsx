@@ -265,8 +265,8 @@ function SidebarTrigger({
       variant="ghost"
       size="icon-sm"
       className={cn(className)}
-      onClick={(event) => {
-        onClick?.(event)
+      onClick={(event, ...rest) => {
+        onClick?.(event, ...rest)
         toggleSidebar()
       }}
       {...props}

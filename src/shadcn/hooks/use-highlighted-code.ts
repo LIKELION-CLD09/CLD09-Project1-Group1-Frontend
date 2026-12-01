@@ -15,7 +15,7 @@ export function useHighlightedCode(value: string, language: string) {
     let cancelled = false
 
     loadHighlighter(language)
-      .then((next) => {
+      .then((next: Awaited<ReturnType<typeof loadHighlighter>>) => {
         if (!cancelled) {
           setLoaded({ language, highlighter: next })
         }
