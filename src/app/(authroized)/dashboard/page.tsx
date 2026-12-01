@@ -22,7 +22,7 @@ export default function Page() {
         className={cn("flex w-full flex-col items-center gap-20 pt-12 pb-20")}
       >
         {/* 차트 섹션 */}
-        <div className={cn("relative flex h-[400px] w-full flex-col gap-4")}>
+        <div className={cn("relative flex h-100 w-full flex-col gap-4")}>
           <Typography className={cn("text-2xl font-bold text-gray-600")}>
             수입/지출 차트
           </Typography>

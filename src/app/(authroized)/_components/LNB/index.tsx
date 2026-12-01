@@ -24,7 +24,7 @@ export const LNB = () => {
           href="/"
           className="flex h-fit w-full items-center justify-center"
         >
-          <div className="flex h-full w-[80px] items-center justify-center">
+          <div className="flex h-full w-20 items-center justify-center">
             <Logo />
           </div>
         </Link>

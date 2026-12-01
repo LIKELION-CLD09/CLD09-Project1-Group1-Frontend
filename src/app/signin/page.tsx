@@ -54,7 +54,7 @@ export default function Page() {
     <FormProvider {...formMethods}>
       <div className="flex h-screen items-center justify-center">
         <div className="flex h-full w-full items-center justify-center">
-          <div className="flex h-fit w-full max-w-[400px] flex-col gap-10">
+          <div className="flex h-fit w-full max-w-100 flex-col gap-10">
             <div className="flex flex-col gap-10">
               <div className="flex justify-center">
                 <LogoWithDesc />

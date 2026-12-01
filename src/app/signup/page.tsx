@@ -81,7 +81,7 @@ export default function Page() {
     <FormProvider {...formMethods}>
       <div className="flex h-screen items-center justify-center">
         <div className="flex h-full w-full justify-center overflow-auto pt-20 pb-12">
-          <div className="flex h-fit w-full max-w-[400px] flex-col gap-8">
+          <div className="flex h-fit w-full max-w-100 flex-col gap-8">
             <SignupPage__Header />
 
             {/* Form */}

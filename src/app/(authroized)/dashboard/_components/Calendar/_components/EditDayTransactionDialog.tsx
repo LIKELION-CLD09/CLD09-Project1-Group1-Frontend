@@ -131,7 +131,7 @@ export const EditDayTransactionDialog = ({
       }}
     >
       <div className="flex h-full w-full overflow-auto">
-        <div className="flex h-fit w-[600px] flex-col px-6 pt-4 pb-10">
+        <div className="flex h-fit w-150 flex-col px-6 pt-4 pb-10">
           <div className="border-ods__border sticky top-0 z-10 mb-8 flex items-center justify-between border-b bg-white py-4">
             <Typography variant="h6" className="font-semibold text-gray-600">
               거래내역 수정

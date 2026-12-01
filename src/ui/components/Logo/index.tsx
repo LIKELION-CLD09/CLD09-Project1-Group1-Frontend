@@ -5,7 +5,7 @@ import Image from "next/image";
  */
 export const Logo = ({ src = "/logo-h.png" }: { src?: string }) => {
   return (
-    <div className="relative aspect-[780/420] w-full">
+    <div className="relative aspect-780/420 w-full">
       <Image
         src={src}
         alt="가계부"
