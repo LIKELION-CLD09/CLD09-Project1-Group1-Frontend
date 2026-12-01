@@ -3,7 +3,7 @@
 import { useFormContext } from "react-hook-form";
 
 import type { FormSchema } from "@/app/signup/page";
-import { PasswordTextField } from "@/mui/components/PasswordTextField";
+import { PasswordTextField } from "@/ui/mui/components/PasswordTextField";
 import { TextField, Typography } from "@mui/material";
 
 /**

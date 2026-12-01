@@ -1,6 +1,7 @@
 "use client";
 
 import { format, getDate, isWeekend as isWeekendDate } from "date-fns";
+import { overlay } from "overlay-kit";
 
 import { cn } from "@/ui/utils/tailwind/cn";
 import EventCalendarViews from "@fullcalendar/mui/monarch/EventCalendarViews";
@@ -15,19 +16,15 @@ import listPlugin from "@fullcalendar/react/list";
 import multiMonthPlugin from "@fullcalendar/react/multimonth";
 import timeGridPlugin from "@fullcalendar/react/timegrid";
 
-import { CalendarMonthHeader } from "./_sections/CalendarMonthHeader";
-
-import { overlay } from "overlay-kit";
 import { DayTransactionsDialog } from "./_components/DayTansactionsDialog";
-import { useQuery } from "@tanstack/react-query";
-import { TransactionsApi } from "@/infra/api/transactions/api";
-import { useQueryState } from "nuqs";
+import { CalendarMonthHeader } from "./_sections/Header/CalendarMonthHeader";
+import { useCustomCalendarEvents } from "./hooks/useCustomCalendarEvents";
 
 export const CustomCalendar = () => {
   const events = useCustomCalendarEvents();
   const controller = useCalendarController();
 
-  const handleDateClick = ({ dateStr, allDay }: DateClickInfo) => {
+  const handleDateClick = ({ dateStr }: DateClickInfo) => {
     overlay.open(({ isOpen, close }) => (
       <DayTransactionsDialog open={isOpen} onClose={close} date={dateStr} />
     ));
@@ -117,42 +114,3 @@ class Helper {
     return format(date, "d");
   }
 }
-
-/**
- * 데이터를 불러와서 날짜로 그룹화하고, 연월별 개수 리턴
- */
-const useCustomCalendarEvents = () => {
-  const [yearMonth] = useQueryState("yearMonth", {
-    defaultValue: format(new Date(), "yyyy-MM"),
-  });
-
-  const { data } = useQuery({
-    queryKey: ["transactions", yearMonth],
-    queryFn: () =>
-      TransactionsApi.searchTransactions({
-        yearMonth,
-      }),
-  });
-
-  const events =
-    data?.map((transaction) => ({
-      title: transaction.category,
-      date: transaction.date,
-    })) || [];
-
-  const r = events.reduce(
-    (acc, event) => {
-      if (!acc[event.date]) {
-        acc[event.date] = 0;
-      }
-      acc[event.date]++;
-      return acc;
-    },
-    {} as Record<string, number>,
-  );
-
-  return Object.entries(r).map(([date, count]) => ({
-    title: `${count}건`,
-    date,
-  }));
-};

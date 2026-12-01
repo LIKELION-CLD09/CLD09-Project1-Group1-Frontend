@@ -12,15 +12,19 @@ export const LNB = () => {
   return (
     <div
       className={cn(
-        "border-ods__border flex w-60 shrink-0 flex-col items-start justify-start gap-10 border-r px-3 py-2",
+        "border-ods__border flex w-60 shrink-0 flex-col items-start justify-start gap-4 border-r py-2",
       )}
     >
-      <div className={cn("flex w-full items-center justify-center")}>
+      <div
+        className={cn(
+          "border-ods__border flex w-full items-center justify-center border-b pb-3",
+        )}
+      >
         <Link
           href="/"
           className="flex h-fit w-full items-center justify-center"
         >
-          <div className="flex h-full w-[120px] items-center justify-center">
+          <div className="flex h-full w-[80px] items-center justify-center">
             <Logo />
           </div>
         </Link>
@@ -28,7 +32,7 @@ export const LNB = () => {
 
       <div
         className={cn(
-          "flex h-full w-full flex-col items-start justify-start gap-5",
+          "flex h-full w-full flex-col items-start justify-start gap-5 px-3",
         )}
       >
         <Button

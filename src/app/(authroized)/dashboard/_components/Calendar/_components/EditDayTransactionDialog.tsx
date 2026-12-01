@@ -17,12 +17,13 @@ import {
 } from "@mui/material";
 import { useQuery } from "@tanstack/react-query";
 import { TransactionsApi } from "@/infra/api/transactions/api";
+import { TransactionType } from "@/domain/transaction/type";
 
 const FormSchema = z.object({
   category: z.string().min(1, {
     message: "카테고리를 입력해 주세요.",
   }),
-  type: z.enum(["INCOME", "EXPENSES"]),
+  type: z.enum(TransactionType),
   amount: z
     .number({
       error: "금액을 입력해 주세요.",
@@ -35,7 +36,7 @@ const FormSchema = z.object({
 });
 type FormValues = z.infer<typeof FormSchema>;
 
-export type EditDayTransactionDialogProps = {
+type EditDayTransactionDialogProps = {
   open: boolean;
   onClose: () => void;
   transactionId: number;
@@ -56,29 +57,28 @@ export const EditDayTransactionDialog = ({
     queryFn: () => TransactionsApi.getTransaction(+transactionId),
   });
 
-  const { formState, getValues, register, setValue, handleSubmit, reset } =
-    useForm<FormValues>({
-      resolver: zodResolver(FormSchema),
-      defaultValues: {
-        type: "INCOME",
-        category: "",
-        amount: 0,
-        memo: "",
-      },
-    });
+  const formMethods = useForm<FormValues>({
+    resolver: zodResolver(FormSchema),
+    defaultValues: {
+      type: TransactionType.INCOME,
+      category: "",
+      amount: 0,
+      memo: "",
+    },
+  });
 
   useEffect(() => {
     if (!data) {
       return;
     }
 
-    reset({
-      type: data?.type as "INCOME" | "EXPENSES",
+    formMethods.reset({
+      type: data?.type as TransactionType,
       category: data?.category,
       amount: data?.amount,
       memo: data?.memo,
     });
-  }, [open, data, reset]);
+  }, [open, data, formMethods]);
 
   const _handleSubmit = async (values: FormValues) => {
     try {
@@ -141,7 +141,7 @@ export const EditDayTransactionDialog = ({
 
           <form
             className="flex flex-col gap-6"
-            onSubmit={handleSubmit(_handleSubmit)}
+            onSubmit={formMethods.handleSubmit(_handleSubmit)}
           >
             <TextField
               fullWidth
@@ -159,20 +159,20 @@ export const EditDayTransactionDialog = ({
                 color="primary"
                 fullWidth
                 exclusive
-                value={getValues("type")}
+                value={formMethods.getValues("type")}
                 onChange={(_event, next) => {
                   if (next) {
-                    setValue("type", next, {
+                    formMethods.setValue("type", next, {
                       shouldValidate: true,
                       shouldDirty: true,
                     });
                   }
                 }}
               >
-                <ToggleButton value="INCOME" fullWidth>
+                <ToggleButton value={TransactionType.INCOME} fullWidth>
                   수입
                 </ToggleButton>
-                <ToggleButton value="EXPENSES" fullWidth>
+                <ToggleButton value={TransactionType.EXPENSES} fullWidth>
                   지출
                 </ToggleButton>
               </ToggleButtonGroup>
@@ -181,23 +181,23 @@ export const EditDayTransactionDialog = ({
             <TextField
               fullWidth
               label="카테고리"
-              error={!!formState.errors.category}
-              helperText={formState.errors.category?.message}
-              defaultValue={getValues("category")}
-              {...register("category")}
+              error={!!formMethods.formState.errors.category}
+              helperText={formMethods.formState.errors.category?.message}
+              defaultValue={formMethods.getValues("category")}
+              {...formMethods.register("category")}
             />
 
             <TextField
               fullWidth
               label="금액 (원)"
               type="number"
-              error={!!formState.errors.amount}
-              helperText={formState.errors.amount?.message}
+              error={!!formMethods.formState.errors.amount}
+              helperText={formMethods.formState.errors.amount?.message}
               slotProps={{
                 htmlInput: { min: 1, step: 1, inputMode: "numeric" },
               }}
-              defaultValue={getValues("amount")}
-              {...register("amount", { valueAsNumber: true })}
+              defaultValue={formMethods.getValues("amount")}
+              {...formMethods.register("amount", { valueAsNumber: true })}
             />
 
             <TextField
@@ -206,10 +206,10 @@ export const EditDayTransactionDialog = ({
               multiline
               minRows={3}
               maxRows={3}
-              error={!!formState.errors.memo}
-              helperText={formState.errors.memo?.message}
-              defaultValue={getValues("memo")}
-              {...register("memo")}
+              error={!!formMethods.formState.errors.memo}
+              helperText={formMethods.formState.errors.memo?.message}
+              defaultValue={formMethods.getValues("memo")}
+              {...formMethods.register("memo")}
             />
 
             <div className="flex gap-2 pt-2">
@@ -228,7 +228,7 @@ export const EditDayTransactionDialog = ({
                 type="submit"
                 variant="contained"
                 size="large"
-                disabled={!formState.isValid}
+                disabled={!formMethods.formState.isValid}
               >
                 수정
               </Button>

@@ -1,6 +1,6 @@
 "use client";
 
-import { MuiThemeProvider } from "@/mui/providers/MuiThemeProvider";
+import { MuiThemeProvider } from "@/ui/mui/providers/MuiThemeProvider";
 import { AppRouterCacheProvider } from "@mui/material-nextjs/v16-appRouter";
 import localFont from "next/font/local";
 import { ThemeProvider } from "next-themes";

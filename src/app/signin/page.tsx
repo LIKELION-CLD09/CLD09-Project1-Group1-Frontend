@@ -4,7 +4,7 @@ import Link from "next/link";
 import { FormProvider, useForm } from "react-hook-form";
 import { z } from "zod";
 
-import { PasswordTextField } from "@/mui/components/PasswordTextField";
+import { PasswordTextField } from "@/ui/mui/components/PasswordTextField";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button, TextField, Typography } from "@mui/material";
 import { SigninApi } from "@/infra/api/signin/api";
@@ -19,6 +19,9 @@ const formSchema = z.object({
 });
 type FormSchema = z.infer<typeof formSchema>;
 
+/**
+ * 로그인 페이지
+ */
 export default function Page() {
   const router = useRouter();
 

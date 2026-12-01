@@ -33,9 +33,11 @@ const formSchema = z
     message: "비밀번호가 일치하지 않습니다.",
     path: ["passwordConfirm"],
   });
-
 export type FormSchema = z.infer<typeof formSchema>;
 
+/**
+ * 회원가입 페이지
+ */
 export default function Page() {
   const router = useRouter();
 

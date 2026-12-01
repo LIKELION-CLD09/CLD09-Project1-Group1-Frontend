@@ -1,3 +1,10 @@
+import { overlay } from "overlay-kit";
+
+import {
+  TransactionType,
+  TransactionTypeHelper,
+} from "@/domain/transaction/type";
+import { TransactionsApi } from "@/infra/api/transactions/api";
 import { TableBody } from "@/ui/components/Table/parts/TableBody";
 import { TableCell } from "@/ui/components/Table/parts/TableCell";
 import { TableContainer } from "@/ui/components/Table/parts/TableContainer";
@@ -6,11 +13,10 @@ import { TableHeaderCell } from "@/ui/components/Table/parts/TableHeaderCell";
 import { TableRow } from "@/ui/components/Table/parts/TableRow";
 import { Close } from "@mui/icons-material";
 import { Button, Dialog, IconButton, Table, Typography } from "@mui/material";
-import { overlay } from "overlay-kit";
+import { useQuery } from "@tanstack/react-query";
+
 import { CreateDayTransactionDialog } from "./CreateDayTransactionDialog";
 import { EditDayTransactionDialog } from "./EditDayTransactionDialog";
-import { useQuery } from "@tanstack/react-query";
-import { TransactionsApi } from "@/infra/api/transactions/api";
 
 export type DayTransactionsDialogProps = {
   open: boolean;
@@ -26,51 +32,15 @@ export const DayTransactionsDialog = ({
   onClose,
   date,
 }: DayTransactionsDialogProps) => {
-  const { data } = useQuery({
-    queryKey: ["transactions", date],
-    queryFn: () =>
-      TransactionsApi.searchTransactions({
-        date,
-      }),
-  });
-  const transactions = data || [];
-
-  const handleCreateDayTransaction = () => {
-    overlay.open(({ isOpen, close }) => (
-      <CreateDayTransactionDialog
-        open={isOpen}
-        onClose={close}
-        transactionDate={date}
-      />
-    ));
-  };
-
-  const handleEditDayTransaction = (transactionId: number) => {
-    const transaction = transactions.find((it) => it.id === transactionId);
-    if (!transaction) {
-      return;
-    }
-
-    overlay.open(({ isOpen, close }) => (
-      <EditDayTransactionDialog
-        open={isOpen}
-        onClose={close}
-        transactionId={transactionId}
-        transactionDate={date}
-      />
-    ));
-  };
-
-  const totalTransactionCount = transactions.length;
-  const totalAmount = transactions.reduce((acc, it) => acc + it.amount, 0);
-  const totalIncomeAmount = transactions.reduce(
-    (acc, it) => acc + (it.type === "INCOME" ? it.amount : 0),
-    0,
-  );
-  const totalExpenseAmount = transactions.reduce(
-    (acc, it) => acc + (it.type === "EXPENSES" ? it.amount : 0),
-    0,
-  );
+  const {
+    transactions,
+    totalTransactionCount,
+    totalAmount,
+    totalIncomeAmount,
+    totalExpenseAmount,
+    handleCreateDayTransaction,
+    handleEditDayTransaction,
+  } = useDayTransactionsDialog(date);
 
   return (
     <Dialog
@@ -194,13 +164,13 @@ export const DayTransactionsDialog = ({
                         onClick={() => handleEditDayTransaction(row.id)}
                       >
                         <TableCell className="w-20 text-center">
-                          {row.type}
+                          {TransactionTypeHelper.toLabel(row.type)}
                         </TableCell>
                         <TableCell className="w-40 text-center">
                           {row.category}
                         </TableCell>
                         <TableCell className="w-30 text-right tabular-nums">
-                          {row.type === "INCOME"
+                          {row.type === TransactionType.INCOME
                             ? row.amount.toLocaleString("ko-KR", {
                                 maximumFractionDigits: 0,
                               })
@@ -222,4 +192,62 @@ export const DayTransactionsDialog = ({
       </div>
     </Dialog>
   );
+};
+
+export const useDayTransactionsDialog = (date: string) => {
+  const { data } = useQuery({
+    queryKey: ["transactions", date],
+    queryFn: () =>
+      TransactionsApi.searchTransactions({
+        date,
+      }),
+  });
+  const transactions = data || [];
+
+  const handleCreateDayTransaction = () => {
+    overlay.open(({ isOpen, close }) => (
+      <CreateDayTransactionDialog
+        open={isOpen}
+        onClose={close}
+        transactionDate={date}
+      />
+    ));
+  };
+
+  const handleEditDayTransaction = (transactionId: number) => {
+    const transaction = transactions.find((it) => it.id === transactionId);
+    if (!transaction) {
+      return;
+    }
+
+    overlay.open(({ isOpen, close }) => (
+      <EditDayTransactionDialog
+        open={isOpen}
+        onClose={close}
+        transactionId={transactionId}
+        transactionDate={date}
+      />
+    ));
+  };
+
+  const totalTransactionCount = transactions.length;
+  const totalAmount = transactions.reduce((acc, it) => acc + it.amount, 0);
+  const totalIncomeAmount = transactions.reduce(
+    (acc, it) => acc + (it.type === TransactionType.INCOME ? it.amount : 0),
+    0,
+  );
+  const totalExpenseAmount = transactions.reduce(
+    (acc, it) => acc + (it.type === TransactionType.EXPENSES ? it.amount : 0),
+    0,
+  );
+
+  return {
+    transactions,
+    totalTransactionCount,
+    totalAmount,
+    totalIncomeAmount,
+    totalExpenseAmount,
+    handleCreateDayTransaction,
+    handleEditDayTransaction,
+  };
 };

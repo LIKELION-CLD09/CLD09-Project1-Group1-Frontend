@@ -16,6 +16,7 @@ import {
 } from "recharts";
 import { TransactionsApi } from "@/infra/api/transactions/api";
 import { useQuery } from "@tanstack/react-query";
+import { TransactionType } from "@/domain/transaction/type";
 
 type IncomeExpenseSource = {
   year: number;
@@ -30,15 +31,6 @@ type IncomeExpenseDatum = IncomeExpenseSource & {
   /** X축 틱 */
   xAxisLabel: string;
 };
-
-const MOCK_MONTHLY_SOURCE: IncomeExpenseSource[] = [
-  { year: 2026, month: 3, income: 1_820_000, expense: 1_240_000 },
-  { year: 2026, month: 4, income: 2_050_000, expense: 1_380_000 },
-  { year: 2026, month: 5, income: 1_760_000, expense: 1_520_000 },
-  { year: 2026, month: 6, income: 2_340_000, expense: 1_290_000 },
-  { year: 2026, month: 7, income: 2_100_000, expense: 1_470_000 },
-  { year: 2026, month: 8, income: 2_480_000, expense: 1_350_000 },
-];
 
 const CHART_COLORS = {
   income: "#718B69",
@@ -62,7 +54,7 @@ export const IncomeExpenseChart = () => {
 
   //data 를 IncomeExpenseSource[] 로 변환
   const incomeExpenseSource = data?.map((item) => {
-    const isIncome = item.type === "INCOME";
+    const isIncome = item.type === TransactionType.INCOME;
 
     return {
       year: new Date(item.date).getFullYear(),
