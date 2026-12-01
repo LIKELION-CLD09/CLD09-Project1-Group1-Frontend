@@ -9,7 +9,9 @@ import { Typography } from "@mui/material";
 
 const CustomCalendar = dynamic(
   async () =>
-    import("./_components/CustomCalendar").then((mod) => mod.CustomCalendar),
+    import("./_components/Calendar/CustomCalendar").then(
+      (mod) => mod.CustomCalendar,
+    ),
   { ssr: false },
 );
 

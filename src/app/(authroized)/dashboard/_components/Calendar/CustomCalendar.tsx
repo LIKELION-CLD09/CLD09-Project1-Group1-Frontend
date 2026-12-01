@@ -15,7 +15,10 @@ import listPlugin from "@fullcalendar/react/list";
 import multiMonthPlugin from "@fullcalendar/react/multimonth";
 import timeGridPlugin from "@fullcalendar/react/timegrid";
 
-import { CalendarMonthHeader } from "./CalendarMonthHeader";
+import { CalendarMonthHeader } from "./_sections/CalendarMonthHeader";
+
+import { overlay } from "overlay-kit";
+import { Dialog, DialogContent, DialogTitle, Typography } from "@mui/material";
 
 const demoEvents = [
   { title: "event 1", date: "2026-11-26" },
@@ -26,7 +29,13 @@ export const CustomCalendar = () => {
   const controller = useCalendarController();
 
   const handleDateClick = ({ dateStr, allDay }: DateClickInfo) => {
-    alert(`빈 칸 클릭\n날짜: ${dateStr}${allDay ? " (종일)" : ""}`);
+    // alert(`빈 칸 클릭\n날짜: ${dateStr}${allDay ? " (종일)" : ""}`);
+
+    overlay.open(({ isOpen, close }) => (
+      <Dialog open={isOpen} onClose={close}>
+        <div>asd</div>
+      </Dialog>
+    ));
   };
 
   const handleEventClick = ({ event }: EventClickInfo) => {
