@@ -36,10 +36,6 @@ export const CustomCalendar = () => {
     ));
   };
 
-  const handleEventClick = ({ event }: EventClickInfo) => {
-    alert(`이벤트 클릭\n제목: ${event.title}\n날짜: ${event.startStr}`);
-  };
-
   return (
     <div className={cn("flex w-full flex-col text-gray-600")}>
       <CalendarMonthHeader controller={controller} />
@@ -83,7 +79,6 @@ export const CustomCalendar = () => {
           );
         }}
         dateClick={handleDateClick}
-        eventClick={handleEventClick}
         events={demoEvents}
       />
     </div>
