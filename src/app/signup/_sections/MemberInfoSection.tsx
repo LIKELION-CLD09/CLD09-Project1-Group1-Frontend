@@ -9,7 +9,7 @@ import { TextField, Typography } from "@mui/material";
  * 개인 정보 섹션
  */
 export const SignupPage__MemberInfoSection = () => {
-  const { formState, getValues, setValue } = useFormContext<FormSchema>();
+  const { formState, register } = useFormContext<FormSchema>();
 
   return (
     <section className="flex flex-col gap-2">
@@ -22,28 +22,14 @@ export const SignupPage__MemberInfoSection = () => {
           label="이름"
           error={!!formState.errors.name}
           helperText={formState.errors.name?.message}
-          value={getValues("name")}
-          onChange={(event) => {
-            const value = event.target.value;
-            setValue("name", value, {
-              shouldValidate: true,
-              shouldDirty: true,
-            });
-          }}
+          {...register("name")}
         />
         <TextField
           label="전화번호"
           type="tel"
           error={!!formState.errors.phone}
           helperText={formState.errors.phone?.message}
-          value={getValues("phone")}
-          onChange={(event) => {
-            const value = event.target.value;
-            setValue("phone", value, {
-              shouldValidate: true,
-              shouldDirty: true,
-            });
-          }}
+          {...register("phone")}
         />
       </div>
     </section>

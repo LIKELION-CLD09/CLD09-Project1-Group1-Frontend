@@ -10,7 +10,7 @@ import { TextField, Typography } from "@mui/material";
  * 계정 정보 섹션
  */
 export const SignupPage__AccountInfoSection = () => {
-  const { formState, getValues, setValue } = useFormContext<FormSchema>();
+  const { formState, register } = useFormContext<FormSchema>();
 
   return (
     <section className="flex flex-col gap-2">
@@ -24,14 +24,7 @@ export const SignupPage__AccountInfoSection = () => {
           type="email"
           error={!!formState.errors.email}
           helperText={formState.errors.email?.message}
-          value={getValues("email")}
-          onChange={(event) => {
-            const value = event.target.value;
-            setValue("email", value, {
-              shouldValidate: true,
-              shouldDirty: true,
-            });
-          }}
+          {...register("email")}
         />
 
         <div className="flex flex-col gap-4">
@@ -39,27 +32,13 @@ export const SignupPage__AccountInfoSection = () => {
             label="비밀번호"
             error={!!formState.errors.password}
             helperText={formState.errors.password?.message}
-            value={getValues("password")}
-            onChange={(event) => {
-              const value = event.target.value;
-              setValue("password", value, {
-                shouldValidate: true,
-                shouldDirty: true,
-              });
-            }}
+            {...register("password")}
           />
           <PasswordTextField
             label="비밀번호 확인"
             error={!!formState.errors.passwordConfirm}
             helperText={formState.errors.passwordConfirm?.message}
-            value={getValues("passwordConfirm")}
-            onChange={(event) => {
-              const value = event.target.value;
-              setValue("passwordConfirm", value, {
-                shouldValidate: true,
-                shouldDirty: true,
-              });
-            }}
+            {...register("passwordConfirm")}
           />
         </div>
       </div>

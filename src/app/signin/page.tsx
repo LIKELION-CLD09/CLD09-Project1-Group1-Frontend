@@ -19,7 +19,7 @@ const formSchema = z.object({
 type FormSchema = z.infer<typeof formSchema>;
 
 export default function Page() {
-  const { formState, getValues, setValue, handleSubmit } = useForm<FormSchema>({
+  const { formState, register, handleSubmit } = useForm<FormSchema>({
     resolver: zodResolver(formSchema),
     defaultValues: {
       email: "",
@@ -54,25 +54,13 @@ password: ${data.password}
                 type="email"
                 error={!!formState.errors.email}
                 helperText={formState.errors.email?.message}
-                value={getValues("email")}
-                onChange={(event) => {
-                  setValue("email", event.target.value, {
-                    shouldValidate: true,
-                    shouldDirty: true,
-                  });
-                }}
+                {...register("email")}
               />
               <PasswordTextField
                 label="비밀번호"
                 error={!!formState.errors.password}
                 helperText={formState.errors.password?.message}
-                value={getValues("password")}
-                onChange={(event) => {
-                  setValue("password", event.target.value, {
-                    shouldValidate: true,
-                    shouldDirty: true,
-                  });
-                }}
+                {...register("password")}
               />
             </div>
           </div>
