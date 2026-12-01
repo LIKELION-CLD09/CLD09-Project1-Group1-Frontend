@@ -7,18 +7,20 @@ import { z } from "zod";
 import { PasswordTextField } from "@/mui/components/PasswordTextField";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button, TextField, Typography } from "@mui/material";
+import { SigninApi } from "@/infra/api/signin/api";
+import { useRouter } from "next/navigation";
 
 const formSchema = z.object({
   email: z.email({
     message: "이메일 형식이 올바르지 않습니다.",
   }),
-  password: z.string().min(8, {
-    message: "비밀번호는 8자 이상이어야 합니다.",
-  }),
+  password: z.string(),
 });
 type FormSchema = z.infer<typeof formSchema>;
 
 export default function Page() {
+  const router = useRouter();
+
   const { formState, register, handleSubmit } = useForm<FormSchema>({
     resolver: zodResolver(formSchema),
     defaultValues: {
@@ -27,13 +29,21 @@ export default function Page() {
     },
   });
 
-  const onSubmit = (data: FormSchema) => {
-    // TODO: 로그인 처리
-    alert(`
-TODO: 로그인 처리
-email: ${data.email}
-password: ${data.password}
-    `);
+  const onSubmit = async (data: FormSchema) => {
+    try {
+      const response = await SigninApi.signin({
+        email: data.email,
+        password: data.password,
+      });
+
+      localStorage.setItem("accessToken", response.accessToken);
+      localStorage.setItem("refreshToken", response.refreshToken);
+
+      router.push("/dashboard");
+    } catch (error) {
+      console.error(error);
+      alert("로그인에 실패했습니다.");
+    }
   };
 
   return (

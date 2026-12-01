@@ -1,11 +1,13 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { FormProvider, useForm } from "react-hook-form";
 import { z } from "zod";
 
 import { SignupPage__AccountInfoSection } from "@/app/signup/_sections/AccountInfoSection";
 import { SignupPage__Header } from "@/app/signup/_sections/Header";
 import { SignupPage__MemberInfoSection } from "@/app/signup/_sections/MemberInfoSection";
+import { SignupApi } from "@/infra/api/signup/api";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button } from "@mui/material";
 
@@ -30,6 +32,8 @@ const formSchema = z.object({
 export type FormSchema = z.infer<typeof formSchema>;
 
 export default function Page() {
+  const router = useRouter();
+
   const formMethods = useForm<FormSchema>({
     resolver: zodResolver(formSchema),
     defaultValues: {
@@ -41,17 +45,21 @@ export default function Page() {
     },
   });
 
-  const handleSubmit = (data: FormSchema) => {
-    // TODO: 회원가입 처리
+  const handleSubmit = async (data: FormSchema) => {
+    try {
+      await SignupApi.signup({
+        email: data.email,
+        password: data.password,
+        memberName: data.name,
+        phone: data.phone,
+      });
 
-    alert(`
-TODO: 회원가입 처리
-email: ${data.email}
-password: ${data.password}
-passwordConfirm: ${data.passwordConfirm}
-name: ${data.name}
-phone: ${data.phone}
-      `);
+      alert("회원가입에 성공했습니다.");
+      router.push("/signin");
+    } catch (error) {
+      console.error(error);
+      alert("회원가입에 실패했습니다.");
+    }
   };
 
   return (

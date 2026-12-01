@@ -36,6 +36,12 @@ export const CustomCalendar = () => {
     ));
   };
 
+  const handleEventClick = ({ event }: EventClickInfo) => {
+    overlay.open(({ isOpen, close }) => (
+      <DayTransactionsDialog open={isOpen} onClose={close} />
+    ));
+  };
+
   return (
     <div className={cn("flex w-full flex-col text-gray-600")}>
       <CalendarMonthHeader controller={controller} />
@@ -79,6 +85,7 @@ export const CustomCalendar = () => {
           );
         }}
         dateClick={handleDateClick}
+        eventClick={handleEventClick}
         events={demoEvents}
       />
     </div>
