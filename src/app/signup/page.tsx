@@ -11,23 +11,28 @@ import { SignupApi } from "@/infra/api/signup/api";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button } from "@mui/material";
 
-const formSchema = z.object({
-  email: z.email({
-    message: "이메일 형식이 올바르지 않습니다.",
-  }),
-  password: z.string().min(8, {
-    message: "비밀번호는 8자 이상이어야 합니다.",
-  }),
-  passwordConfirm: z.string().min(8, {
-    message: "비밀번호는 8자 이상이어야 합니다.",
-  }),
-  name: z.string().min(2, {
-    message: "이름은 2자 이상이어야 합니다.",
-  }),
-  phone: z.string().regex(/^010\d{4}\d{4}$/, {
-    message: "전화번호 형식이 올바르지 않습니다. (예: 01012345678)",
-  }),
-});
+const formSchema = z
+  .object({
+    email: z.email({
+      message: "이메일 형식이 올바르지 않습니다.",
+    }),
+    password: z.string().min(8, {
+      message: "비밀번호는 8자 이상이어야 합니다.",
+    }),
+    passwordConfirm: z.string().min(8, {
+      message: "비밀번호는 8자 이상이어야 합니다.",
+    }),
+    name: z.string().min(2, {
+      message: "이름은 2자 이상이어야 합니다.",
+    }),
+    phone: z.string().regex(/^010\d{4}\d{4}$/, {
+      message: "전화번호 형식이 올바르지 않습니다. (예: 01012345678)",
+    }),
+  })
+  .refine((values) => values.password === values.passwordConfirm, {
+    message: "비밀번호가 일치하지 않습니다.",
+    path: ["passwordConfirm"],
+  });
 
 export type FormSchema = z.infer<typeof formSchema>;
 
@@ -36,6 +41,8 @@ export default function Page() {
 
   const formMethods = useForm<FormSchema>({
     resolver: zodResolver(formSchema),
+    mode: "onChange",
+    reValidateMode: "onChange",
     defaultValues: {
       email: "",
       password: "",
@@ -47,11 +54,17 @@ export default function Page() {
 
   const handleSubmit = async (data: FormSchema) => {
     try {
+      // 01012341234 -> 010-1234-1234
+      const formattedPhone = data.phone.replace(
+        /(\d{3})(\d{4})(\d{4})/,
+        "$1-$2-$3",
+      );
+
       await SignupApi.signup({
         email: data.email,
         password: data.password,
-        memberName: data.name,
-        phone: data.phone,
+        name: data.name,
+        phoneNumber: formattedPhone,
       });
 
       alert("회원가입에 성공했습니다.");

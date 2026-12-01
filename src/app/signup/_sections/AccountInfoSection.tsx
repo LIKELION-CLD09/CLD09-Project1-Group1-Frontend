@@ -10,7 +10,7 @@ import { TextField, Typography } from "@mui/material";
  * 계정 정보 섹션
  */
 export const SignupPage__AccountInfoSection = () => {
-  const { formState, register } = useFormContext<FormSchema>();
+  const { formState, register, trigger } = useFormContext<FormSchema>();
 
   return (
     <section className="flex flex-col gap-2">
@@ -32,7 +32,11 @@ export const SignupPage__AccountInfoSection = () => {
             label="비밀번호"
             error={!!formState.errors.password}
             helperText={formState.errors.password?.message}
-            {...register("password")}
+            {...register("password", {
+              onChange: () => {
+                void trigger(["password", "passwordConfirm"]);
+              },
+            })}
           />
           <PasswordTextField
             label="비밀번호 확인"

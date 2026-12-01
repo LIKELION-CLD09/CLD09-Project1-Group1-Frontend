@@ -1,10 +1,10 @@
-import { axiosClient } from "../../client/client";
+import { axiosClient } from "../../base/client/client";
 
 type SignupRequest = {
   email: string;
   password: string;
-  memberName: string;
-  phone: string;
+  name: string;
+  phoneNumber: string;
 };
 
 type SignupResponse = {
@@ -17,7 +17,7 @@ export class SignupApi {
    */
   static async signup(request: SignupRequest) {
     const response = await axiosClient.post<SignupResponse>(
-      "/api/v1/signup",
+      "/api/auth/signup",
       request,
     );
 

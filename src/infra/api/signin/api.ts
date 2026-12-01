@@ -1,4 +1,6 @@
-import { axiosClient } from "../../client/client";
+import { ApiResponse } from "@/infra/base/api-response";
+
+import { axiosClient } from "../../base/client/client";
 
 type SigninRequest = {
   email: string;
@@ -15,11 +17,11 @@ export class SigninApi {
    * 로그인
    */
   static async signin(request: SigninRequest) {
-    const response = await axiosClient.post<SigninResponse>(
-      "/api/v1/signin",
+    const response = await axiosClient.post<ApiResponse<SigninResponse>>(
+      "/api/auth/login",
       request,
     );
 
-    return response.data;
+    return response.data.data;
   }
 }

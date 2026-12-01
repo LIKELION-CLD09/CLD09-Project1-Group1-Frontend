@@ -1,11 +1,15 @@
+import { SignoutApi } from "@/infra/api/signout/api";
 import { cn } from "@/ui/utils/tailwind/cn";
 import { Avatar, Menu, MenuItem } from "@mui/material";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 /**
  * Global Navigation Bar
  */
 export const GNB = () => {
+  const router = useRouter();
+
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
   const open = Boolean(anchorEl);
   const handleClick = (event: React.MouseEvent<HTMLButtonElement>) => {
@@ -13,6 +17,17 @@ export const GNB = () => {
   };
   const handleClose = () => {
     setAnchorEl(null);
+  };
+
+  const handleSignout = async () => {
+    await SignoutApi.signout(localStorage.getItem("refreshToken") || "");
+
+    localStorage.removeItem("accessToken");
+    localStorage.removeItem("refreshToken");
+
+    alert("로그아웃에 성공했습니다.");
+
+    router.replace("/signin");
   };
 
   return (
@@ -42,8 +57,7 @@ export const GNB = () => {
             },
           }}
         >
-          <MenuItem onClick={handleClose}>내 정보</MenuItem>
-          <MenuItem onClick={handleClose}>로그아웃</MenuItem>
+          <MenuItem onClick={handleSignout}>로그아웃</MenuItem>
         </Menu>
       </div>
     </div>
