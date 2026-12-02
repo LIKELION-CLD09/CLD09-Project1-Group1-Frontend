@@ -17,6 +17,7 @@ import { useQuery } from "@tanstack/react-query";
 
 import { CreateDayTransactionDialog } from "./CreateDayTransactionDialog";
 import { EditDayTransactionDialog } from "./EditDayTransactionDialog";
+import { formatDate } from "date-fns";
 
 export type DayTransactionsDialogProps = {
   open: boolean;
@@ -59,7 +60,7 @@ export const DayTransactionsDialog = ({
         <div className="flex h-fit w-200 flex-col px-6 pt-4 pb-10">
           <div className="border-ods__border sticky top-0 mb-6 flex items-center justify-between border-b bg-white py-4">
             <Typography variant="h6" className="font-semibold text-gray-600">
-              {"2026년 11월 26일"}
+              {formatDate(date, "yyyy년 MM월 dd일")}
             </Typography>
 
             <IconButton onClick={onClose}>
