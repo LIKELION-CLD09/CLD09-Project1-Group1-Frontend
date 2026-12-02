@@ -19,6 +19,7 @@ import { useQuery } from "@tanstack/react-query";
 import { TransactionsApi } from "@/infra/api/transactions/api";
 import { TransactionType } from "@/domain/transaction/type";
 import { queryClient } from "@/app/layout";
+import { RhfTextField } from "@/ui/mui/components/RhfTextField";
 
 const FormSchema = z.object({
   category: z.string().min(1, {
@@ -181,38 +182,33 @@ export const EditDayTransactionDialog = ({
               </ToggleButtonGroup>
             </div>
 
-            <TextField
+            <RhfTextField
+              control={formMethods.control}
+              name="category"
               fullWidth
               label="카테고리"
-              error={!!formMethods.formState.errors.category}
-              helperText={formMethods.formState.errors.category?.message}
-              defaultValue={formMethods.getValues("category")}
-              {...formMethods.register("category")}
             />
 
-            <TextField
+            <RhfTextField
+              control={formMethods.control}
+              name="amount"
               fullWidth
               label="금액 (원)"
               type="number"
-              error={!!formMethods.formState.errors.amount}
-              helperText={formMethods.formState.errors.amount?.message}
+              valueAsNumber
               slotProps={{
                 htmlInput: { min: 1, step: 1, inputMode: "numeric" },
               }}
-              defaultValue={formMethods.getValues("amount")}
-              {...formMethods.register("amount", { valueAsNumber: true })}
             />
 
-            <TextField
+            <RhfTextField
+              control={formMethods.control}
+              name="memo"
               fullWidth
               label="메모"
               multiline
               minRows={3}
               maxRows={3}
-              error={!!formMethods.formState.errors.memo}
-              helperText={formMethods.formState.errors.memo?.message}
-              defaultValue={formMethods.getValues("memo")}
-              {...formMethods.register("memo")}
             />
 
             <div className="flex gap-2 pt-2">

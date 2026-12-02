@@ -1,12 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { FormProvider, useForm } from "react-hook-form";
+import { Controller, FormProvider, useForm } from "react-hook-form";
 import { z } from "zod";
 
 import { PasswordTextField } from "@/ui/mui/components/PasswordTextField";
+import { RhfTextField } from "@/ui/mui/components/RhfTextField";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Button, TextField, Typography } from "@mui/material";
+import { Button, Typography } from "@mui/material";
 import { SigninApi } from "@/infra/api/signin/api";
 import { useRouter } from "next/navigation";
 import { LogoWithDesc } from "@/ui/components/Logo";
@@ -61,18 +62,18 @@ export default function Page() {
               </div>
 
               <div className="flex flex-col gap-4">
-                <TextField
-                  label="이메일"
-                  type="email"
-                  error={!!formMethods.formState.errors.email}
-                  helperText={formMethods.formState.errors.email?.message}
-                  {...formMethods.register("email")}
-                />
-                <PasswordTextField
-                  label="비밀번호"
-                  error={!!formMethods.formState.errors.password}
-                  helperText={formMethods.formState.errors.password?.message}
-                  {...formMethods.register("password")}
+                <RhfTextField name="email" label="이메일" type="email" />
+                <Controller
+                  name="password"
+                  control={formMethods.control}
+                  render={({ field, fieldState }) => (
+                    <PasswordTextField
+                      {...field}
+                      label="비밀번호"
+                      error={!!fieldState.error}
+                      helperText={fieldState.error?.message}
+                    />
+                  )}
                 />
               </div>
             </div>

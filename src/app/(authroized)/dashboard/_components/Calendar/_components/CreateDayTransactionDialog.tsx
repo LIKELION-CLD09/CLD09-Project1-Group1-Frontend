@@ -17,6 +17,7 @@ import {
   Typography,
 } from "@mui/material";
 import { queryClient } from "@/app/layout";
+import { RhfTextField } from "@/ui/mui/components/RhfTextField";
 
 const FormSchema = z.object({
   category: z.string().min(1, {
@@ -146,35 +147,26 @@ export const CreateDayTransactionDialog = ({
                 </ToggleButtonGroup>
               </div>
 
-              <TextField
-                fullWidth
-                label="카테고리"
-                error={!!formMethods.formState.errors.category}
-                helperText={formMethods.formState.errors.category?.message}
-                {...formMethods.register("category")}
-              />
+              <RhfTextField name="category" fullWidth label="카테고리" />
 
-              <TextField
+              <RhfTextField
+                name="amount"
                 fullWidth
                 label="금액 (원)"
                 type="number"
-                error={!!formMethods.formState.errors.amount}
-                helperText={formMethods.formState.errors.amount?.message}
+                valueAsNumber
                 slotProps={{
                   htmlInput: { min: 1, step: 1, inputMode: "numeric" },
                 }}
-                {...formMethods.register("amount", { valueAsNumber: true })}
               />
 
-              <TextField
+              <RhfTextField
+                name="memo"
                 fullWidth
                 label="메모"
                 multiline
                 minRows={3}
                 maxRows={3}
-                error={!!formMethods.formState.errors.memo}
-                helperText={formMethods.formState.errors.memo?.message}
-                {...formMethods.register("memo")}
               />
 
               <div className="flex justify-end gap-2 pt-2">
