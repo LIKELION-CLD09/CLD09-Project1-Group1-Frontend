@@ -23,20 +23,25 @@ export const useIncomeExpenseChart = () => {
 
   // data 를 IncomeExpenseSource[] 로 변환
   const incomeExpenseSource = Object.entries(groupedByDate).map(
-    ([ym, data]) => {
+    ([ym, transactions]) => {
       const [year, month] = ym.split("-");
-      const isIncome = data[0].type === TransactionType.INCOME;
 
-      const totalIncomeAmount = sumBy(data, (it) => it.amount);
-      const totalExpenseAmount = sumBy(data, (it) => it.amount);
+      const incomeTransactions = transactions.filter(
+        (it) => it.type === TransactionType.INCOME,
+      );
+      const expenseTransactions = transactions.filter(
+        (it) => it.type === TransactionType.EXPENSES,
+      );
 
-      const totalCount = data.length;
+      const totalIncomeAmount = sumBy(incomeTransactions, (it) => it.amount);
+      const totalExpenseAmount = sumBy(expenseTransactions, (it) => it.amount);
+      const totalCount = transactions.length;
 
       return {
         year: +year,
         month: +month,
-        income: isIncome ? totalIncomeAmount : 0,
-        expense: isIncome ? 0 : totalExpenseAmount,
+        income: totalIncomeAmount,
+        expense: totalExpenseAmount,
         count: totalCount,
       };
     },

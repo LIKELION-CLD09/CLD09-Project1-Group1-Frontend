@@ -231,7 +231,11 @@ export const useDayTransactionsDialog = (date: string) => {
   };
 
   const totalTransactionCount = transactions.length;
-  const totalAmount = transactions.reduce((acc, it) => acc + it.amount, 0);
+  const totalAmount = transactions.reduce(
+    (acc, it) =>
+      acc + (it.type === TransactionType.INCOME ? it.amount : -it.amount),
+    0,
+  );
   const totalIncomeAmount = transactions.reduce(
     (acc, it) => acc + (it.type === TransactionType.INCOME ? it.amount : 0),
     0,
